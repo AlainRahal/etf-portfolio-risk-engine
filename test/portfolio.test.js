@@ -11,7 +11,7 @@ test('simulateCompoundDca quantifies TER expense-ratio drag and real purchasing 
     initialCapital: 1000,
     monthlyContribution: 100,
     annualGrossReturn: 0.08,
-    expenseRatio: 0.002, // 0.20% UCITS-style ETF TER
+    expenseRatio: 0.002,
     annualInflation: 0.02,
     years: 10
   });
@@ -23,13 +23,15 @@ test('simulateCompoundDca quantifies TER expense-ratio drag and real purchasing 
   assert.ok(res.realPurchasingPower > res.totalContributed);
 });
 
-test('calculateRiskMetrics computes drawdown, annualized volatility, and cumulative return', () => {
-  // Synthetic 4-month series: +10%, -20%, +10%, +5%
-  // Peak = 1.10 -> trough = 0.88 -> drawdown = (1.10 - 0.88)/1.10 = 20.00%
+test('calculateRiskMetrics computes drawdown, volatility, Sortino, Calmar, and 95% VaR', () => {
   const metrics = calculateRiskMetrics([0.1, -0.2, 0.1, 0.05], 12);
   assert.equal(metrics.maxDrawdownPct, 20);
   assert.ok(metrics.annualizedVolatilityPct > 0);
+  assert.ok(metrics.annualizedDownsideDevPct > 0);
   assert.equal(metrics.cumulativeReturnPct, 1.64);
+  assert.equal(metrics.historicalVar95Pct, 20);
+  assert.ok(Number.isFinite(metrics.sortinoRatio));
+  assert.ok(Number.isFinite(metrics.calmarRatio));
 });
 
 test('computeRebalancePlan detects drift above threshold and balances deltas to zero', () => {
