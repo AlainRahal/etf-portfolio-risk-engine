@@ -3,19 +3,6 @@
  * Strictly algorithmic & educational — not financial advice.
  */
 
-/**
- * Simulate periodic contributions with gross return, ETF expense ratio (TER) drag,
- * and inflation-adjusted real purchasing power.
- *
- * @param {{
- *   initialCapital: number,
- *   monthlyContribution: number,
- *   annualGrossReturn: number,
- *   expenseRatio: number,
- *   annualInflation?: number,
- *   years: number
- * }} params
- */
 export function simulateCompoundDca({
   initialCapital,
   monthlyContribution,
@@ -59,14 +46,14 @@ export function simulateCompoundDca({
 }
 
 /**
- * Calculate cumulative return, annualized volatility, return-to-volatility ratio,
- * and maximum peak-to-trough drawdown from an array of periodic decimal returns
- * (e.g. monthly returns: [0.02, -0.015, 0.03]).
+ * Calculate cumulative return, annualized volatility, downside deviation,
+ * Sortino ratio, Calmar ratio, historical 95% VaR, and maximum drawdown.
  *
- * @param {number[]} returns
+ * @param {number[]} returns Periodic decimal returns
  * @param {number} [periodsPerYear=12]
+ * @param {number} [annualRiskFreeRate=0]
  */
-export function calculateRiskMetrics(returns, periodsPerYear = 12) {
+export function calculateRiskMetrics(returns, periodsPerYear = 12, annualRiskFreeRate = 0) {
   if (!Array.isArray(returns) || returns.length < 2) {
     throw new Error('At least two periodic return observations are required.');
   }
@@ -87,26 +74,35 @@ export function calculateRiskMetrics(returns, periodsPerYear = 12) {
     returns.reduce((acc, r) => acc + Math.pow(r - mean, 2), 0) / (returns.length - 1);
   const periodicVol = Math.sqrt(variance);
   const annualizedVol = periodicVol * Math.sqrt(periodsPerYear);
+
+  const periodicRf = Math.pow(1 + annualRiskFreeRate, 1 / periodsPerYear) - 1;
+  const downsideSq =
+    returns.reduce((acc, r) => acc + Math.pow(Math.min(0, r - periodicRf), 2), 0) / returns.length;
+  const annualizedDownsideDev = Math.sqrt(downsideSq) * Math.sqrt(periodsPerYear);
+
   const annualizedReturn = Math.pow(wealth, periodsPerYear / returns.length) - 1;
-  const returnToVolatility = annualizedVol > 0 ? annualizedReturn / annualizedVol : 0;
+  const excessReturn = annualizedReturn - annualRiskFreeRate;
+  const returnToVolatility = annualizedVol > 0 ? excessReturn / annualizedVol : 0;
+  const sortinoRatio = annualizedDownsideDev > 0 ? excessReturn / annualizedDownsideDev : 0;
+  const calmarRatio = maxDrawdown > 0 ? annualizedReturn / maxDrawdown : 0;
+
+  const sorted = [...returns].sort((a, b) => a - b);
+  const varIdx = Math.max(0, Math.floor(0.05 * sorted.length));
+  const historicalVar95Pct = Math.abs(Math.min(0, sorted[varIdx])) * 100;
 
   return {
     cumulativeReturnPct: round2((wealth - 1) * 100),
     annualizedReturnPct: round2(annualizedReturn * 100),
     annualizedVolatilityPct: round2(annualizedVol * 100),
+    annualizedDownsideDevPct: round2(annualizedDownsideDev * 100),
     maxDrawdownPct: round2(maxDrawdown * 100),
-    returnToVolatilityRatio: round2(returnToVolatility)
+    returnToVolatilityRatio: round2(returnToVolatility),
+    sortinoRatio: round2(sortinoRatio),
+    calmarRatio: round2(calmarRatio),
+    historicalVar95Pct: round2(historicalVar95Pct)
   };
 }
 
-/**
- * Compute threshold-based portfolio rebalancing deltas using normalized weights/values.
- * Accepts arbitrary monetary or unitless weights without exposing personal figures.
- *
- * @param {Record<string, number>} currentValues
- * @param {Record<string, number>} targetWeights Sum must equal 1.0
- * @param {number} [thresholdPct=0.05] Minimum drift before triggering trade delta
- */
 export function computeRebalancePlan(currentValues, targetWeights, thresholdPct = 0.05) {
   const keys = Object.keys(targetWeights);
   const weightSum = keys.reduce((s, k) => s + targetWeights[k], 0);
