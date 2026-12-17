@@ -1,0 +1,20 @@
+{
+  "name": "etf-portfolio-risk-engine",
+  "version": "1.0.0",
+  "description": "Zero-dependency educational quantitative engine explaining ETF mechanics: expense-ratio drag, DCA compounding, real purchasing power, volatility, max drawdown, and threshold rebalancing.",
+  "type": "module",
+  "main": "./src/portfolio.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "etf",
+    "portfolio-analytics",
+    "quantitative-finance",
+    "risk-metrics",
+    "rebalancing",
+    "education"
+  ],
+  "author": "Alain Rahal <https://github.com/AlainRahal>",
+  "license": "MIT"
+}
