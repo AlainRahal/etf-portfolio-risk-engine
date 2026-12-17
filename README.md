@@ -1,13 +1,16 @@
 # etf-portfolio-risk-engine
 
-Zero-dependency educational quantitative library demonstrating how Exchange-Traded Funds (ETFs) and multi-asset portfolios behave mathematically:
-- **Compound DCA & Expense-Ratio (TER) Drag:** Models gross vs. net returns and inflation-adjusted real purchasing power.
-- **Risk Analytics:** Computes cumulative return, annualized volatility, return-to-volatility ratio, and exact peak-to-trough maximum drawdown.
-- **Threshold Rebalancing:** Calculates drift-triggered rebalancing deltas across arbitrary normalized asset sleeves.
+Zero-dependency educational quantitative library engineered by **[Alain Rahal](https://alainrahal.github.io/)** ([GitHub](https://github.com/AlainRahal) · [LinkedIn](https://www.linkedin.com/in/alain-rahal-it/)) to explain Exchange-Traded Fund (ETF) and multi-asset portfolio mechanics:
 
-> *Strictly educational software architecture & mathematical modeling—never financial advice.*
+- **Compound DCA & TER Fee Drag (`simulateCompoundDca`):** Models gross vs. net return and inflation-adjusted real purchasing power.
+- **Institutional Risk Analytics (`calculateRiskMetrics`):** Computes cumulative return, annualized volatility, downside semi-deviation, **Sortino ratio**, **Calmar ratio**, peak-to-trough max drawdown, and **95% Historical Value at Risk (VaR)**.
+- **Threshold Rebalancing (`computeRebalancePlan`):** Computes drift-triggered rebalancing deltas across arbitrary normalized asset sleeves.
 
-Built by **[Alain Rahal](https://alainrahal.github.io/)** ([GitHub](https://github.com/AlainRahal) · [LinkedIn](https://www.linkedin.com/in/alain-rahal-it/)).
+> *Strictly algorithmic & educational modeling — never financial or investment advice.*
+
+## Documentation
+- [Architecture & Formulas](ARCHITECTURE.md)
+- [Security Policy](SECURITY.md)
 
 ## Usage
 ```bash
